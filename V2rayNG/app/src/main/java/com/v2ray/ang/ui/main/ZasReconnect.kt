@@ -7,9 +7,9 @@ import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
 
 private fun zasHasRealNetwork(context: Context): Boolean {
     return try {
@@ -30,16 +30,37 @@ private fun zasHasRealNetwork(context: Context): Boolean {
 fun ZasReconnect(isRunning: Boolean, status: MainStatus, onRestart: () -> Unit) {
     val context = LocalContext.current
     val restart by rememberUpdatedState(onRestart)
-    val lastRestart = remember { longArrayOf(0L) }
+    val statusNow by rememberUpdatedState(status)
 
-    LaunchedEffect(status) {
+    LaunchedEffect(isRunning) {
         if (!isRunning) return@LaunchedEffect
-        val failed = status is MainStatus.ConnectionTest && status.result.delayMillis < 0
-        if (!failed) return@LaunchedEffect
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastRestart[0] < 10_000L) return@LaunchedEffect
-        if (!zasHasRealNetwork(context)) return@LaunchedEffect
-        lastRestart[0] = now
-        restart()
+        var testingSince = 0L
+        var lastRestart = 0L
+        var ignored: MainStatus? = null
+        while (true) {
+            delay(1000)
+            val s = statusNow
+            val now = SystemClock.elapsedRealtime()
+
+            if (s is MainStatus.Testing) {
+                if (testingSince == 0L) testingSince = now
+            } else {
+                testingSince = 0L
+            }
+
+            val stuck = testingSince != 0L && now - testingSince > 10_000L
+            val failed = s is MainStatus.ConnectionTest &&
+                s.result.delayMillis < 0 && s !== ignored
+
+            if ((stuck || failed) &&
+                now - lastRestart > 10_000L &&
+                zasHasRealNetwork(context)
+            ) {
+                lastRestart = now
+                testingSince = 0L
+                ignored = s
+                restart()
+            }
+        }
     }
 }
