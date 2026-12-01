@@ -117,6 +117,11 @@ fun MainScreen(
     val zasHeaderScroll = remember { ZasHeaderScroll() }
     ZasAutoSync(mainViewModel = mainViewModel, groupId = uiState.selectedGroupId, onAction = onAction)
     ZasActivationGate(onAction = onAction)
+    ZasReconnect(
+        isRunning = isRunning,
+        status = uiState.status,
+        onRestart = { onAction(MainAction.RestartService) }
+    )
     ZasUpdateCheck()
     MainDialogs(
         showDelAllConfirm = showDelAllConfirm,
