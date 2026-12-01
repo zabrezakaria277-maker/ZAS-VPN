@@ -42,7 +42,8 @@ import java.util.Locale
 fun ZasExportDialog(mainViewModel: MainViewModel, groupId: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val servers by mainViewModel.serversForGroup(groupId).collectAsStateWithLifecycle()
+    val allServers by mainViewModel.serversForGroup(groupId).collectAsStateWithLifecycle()
+    val servers = allServers.filter { !ZasLock.isLocked(it.profile.remarks) }
 
     var name by remember { mutableStateOf("ZAS-" + SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())) }
     var days by remember { mutableStateOf("30") }
