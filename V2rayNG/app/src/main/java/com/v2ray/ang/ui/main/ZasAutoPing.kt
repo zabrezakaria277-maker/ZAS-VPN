@@ -40,7 +40,7 @@ fun ZasAutoPingCard(isRunning: Boolean, onPing: () -> Unit) {
 
     LaunchedEffect(isRunning, enabled) {
         while (isRunning && enabled) {
-            delay(25_000)
+            delay(5_000)
             ping()
         }
     }
