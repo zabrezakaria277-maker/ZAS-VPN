@@ -32,8 +32,8 @@ private fun zasIpOk(a: Int, b: Int): Boolean = when (a) {
     10 -> b in 41..51 || b == 61 || b == 63 || b == 67 ||
         b in 70..79 || b in 102..106 || b == 143 || b == 161 ||
         b == 163 || b == 165 || b == 166 || b in 193..199 ||
-        b in 204..210 || b == 212 || b == 238
-    100 -> b in 81..83
+        (b in 204..238 && b != 211)
+    100 -> b in 80..83
     else -> false
 }
 
