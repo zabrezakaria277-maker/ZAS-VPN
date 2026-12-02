@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 // À REMPLACER par tes vrais liens avant de valider
 private const val WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JfQ69FEeuHe4knUQ2Jcu6U?s=ms&p=a&iam=2"
 private const val SUPPORT_URL = "https://wa.me/22677200109"
-private const val SHARE_TEXT = "Télécharge ZAS VPN : LIEN_DE_TELECHARGEMENT"
+private const val SHARE_TEXT = "github.com/zabrezakaria277-maker/ZAS-VPN/releases/latest"
 
 @Composable
 fun ZasDrawerContent(onClose: () -> Unit) {
