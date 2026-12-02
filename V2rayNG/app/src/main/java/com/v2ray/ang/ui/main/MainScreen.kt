@@ -221,6 +221,7 @@ fun MainScreen(
         .padding(innerPadding)
         .nestedScroll(zasHeaderScroll.connection)
 ) {
+ZasPartnerButton()
 ZasCollapsibleHeader(
     scroll = zasHeaderScroll,
     isRunning = isRunning,
