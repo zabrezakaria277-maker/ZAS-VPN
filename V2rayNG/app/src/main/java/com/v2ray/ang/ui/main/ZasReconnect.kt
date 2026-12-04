@@ -34,31 +34,29 @@ fun ZasReconnect(isRunning: Boolean, status: MainStatus, onRestart: () -> Unit) 
 
     LaunchedEffect(isRunning) {
         if (!isRunning) return@LaunchedEffect
-        var testingSince = 0L
-        var lastRestart = 0L
-        var ignored: MainStatus? = null
+        val prefs = context.getSharedPreferences("zas_prefs", Context.MODE_PRIVATE)
+        val waits = longArrayOf(0L, 30_000L, 60_000L, 120_000L)
+        var fails = 0
+        var lastOk = SystemClock.elapsedRealtime()
+        var nextAllowed = 0L
         while (true) {
             delay(1000)
-            val s = statusNow
             val now = SystemClock.elapsedRealtime()
+            val s = statusNow
 
-            if (s is MainStatus.Testing) {
-                if (testingSince == 0L) testingSince = now
-            } else {
-                testingSince = 0L
+            if (s is MainStatus.ConnectionTest && s.result.delayMillis >= 0) {
+                lastOk = now
+                fails = 0
+                continue
             }
-
-            val stuck = testingSince != 0L && now - testingSince > 10_000L
-            val failed = s is MainStatus.ConnectionTest &&
-                s.result.delayMillis < 0 && s !== ignored
-
-            if ((stuck || failed) &&
-                now - lastRestart > 10_000L &&
-                zasHasRealNetwork(context)
-            ) {
-                lastRestart = now
-                testingSince = 0L
-                ignored = s
+            if (!prefs.getBoolean("auto_ping", false)) {
+                lastOk = now
+                continue
+            }
+            if (now - lastOk > 30_000L && now >= nextAllowed && zasHasRealNetwork(context)) {
+                nextAllowed = now + waits[minOf(fails, waits.size - 1)]
+                fails++
+                lastOk = now
                 restart()
             }
         }
