@@ -35,7 +35,7 @@ fun ZasReconnect(isRunning: Boolean, status: MainStatus, onRestart: () -> Unit) 
     LaunchedEffect(isRunning) {
         if (!isRunning) return@LaunchedEffect
         val prefs = context.getSharedPreferences("zas_prefs", Context.MODE_PRIVATE)
-        val waits = longArrayOf(0L, 30_000L, 60_000L, 120_000L)
+        val waits = longArrayOf(0L, 40_000L, 70_000L, 130_000L)
         var fails = 0
         var lastOk = SystemClock.elapsedRealtime()
         var nextAllowed = 0L
@@ -53,7 +53,7 @@ fun ZasReconnect(isRunning: Boolean, status: MainStatus, onRestart: () -> Unit) 
                 lastOk = now
                 continue
             }
-            if (now - lastOk > 30_000L && now >= nextAllowed && zasHasRealNetwork(context)) {
+            if (now - lastOk > 40_000L && now >= nextAllowed && zasHasRealNetwork(context)) {
                 nextAllowed = now + waits[minOf(fails, waits.size - 1)]
                 fails++
                 lastOk = now
